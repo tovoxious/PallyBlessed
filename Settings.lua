@@ -61,7 +61,7 @@ end
 
 local TOGGLES = {
 	{ key = "useGreater", label = "Use Greater Blessings",
-		desc = "When two or more players of a class need your blessing and you carry a Symbol of Kings." },
+		desc = "When two or more of a class need your blessing and you have a Symbol of Kings or Reagent Economy." },
 	{ key = "flash", label = "Flash the Buff card", desc = "A short glow when the card pops up." },
 	{ key = "lockCard", label = "Lock the Buff card in place",
 		desc = "Stops the card from being dragged or resized by accident." },

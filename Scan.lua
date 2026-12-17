@@ -314,6 +314,16 @@ function Scan:Check(name)
 		table.insert(needs, code .. " from " .. (p and p.name or "?"))
 	end
 	Add("plan wants: " .. (#needs > 0 and table.concat(needs, ", ") or "nothing"))
+	-- Whether my Buff card may offer Greater Blessings (Card:GreaterPaid), tested on one I know.
+	local greater
+	for _, code in ipairs(ns.BLESSINGS) do
+		greater = greater or ns.BestRank(ns.BLESS[code].greater)
+	end
+	if greater then
+		local ok, symbols, talent, usable = ns.Card:GreaterPaid(greater)
+		Add(("my Greater Blessings: %s (Symbols of Kings: %d, Reagent Economy: %s, the game says castable: %s)"):format(
+			ok and "yes" or "no", symbols, talent and "yes" or "no", usable and "yes" or "no"))
+	end
 	for _, line in ipairs(out) do
 		ns.Print(line)
 	end

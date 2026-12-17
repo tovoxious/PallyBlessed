@@ -8,7 +8,7 @@ A World of Warcraft: **Forever** addon (client 1.60.x, Interface 16001) for pala
 - **Auto Plan.** Fills in a sensible plan from the paladins in your group and what they can cast. If another paladin is already blessing a class, Auto Plan keeps that and plans around it. A paladin who picked the tank role gets Kings, Devotion Aura and Judgement of Light (unless two or more paladins are tanking). It never posts anything by itself.
 - **Clear Plan.** Empties the plan, exceptions included, for you and every PallyBlessed user in the group, without leaving the group.
 - **Post to raid** and **Whisper paladins.** Two buttons that put the plan in group chat, or send each other paladin their own part. Every line starts with `[PallyBlessed]`. Nothing is ever sent unless you click (the one exception: the whisper back to a blessing request).
-- **Buff card.** A small card that pops up out of combat when one of your own jobs needs doing: someone is missing your blessing, one is running out, or your aura is off. Click it once and it casts the right spell on the right person, using a Greater Blessing when two or more of a class need it and you carry a Symbol of Kings. It hides in combat.
+- **Buff card.** A small card that pops up out of combat when one of your own jobs needs doing: someone is missing your blessing, one is running out, or your aura is off. Click it once and it casts the right spell on the right person, using a Greater Blessing when two or more of a class need it and you carry a Symbol of Kings or have the Reagent Economy legacy talent. It hides in combat.
 - **Rebless after a battle res.** In combat, when someone is brought back (Rebirth, a soulstone, Reincarnation), a button shows where the Buff card sits: one click casts your blessing on them, right-click skips. Healers come first when several wait. If you're the one brought back, it offers your aura and your own blessing first.
 - **Blessing requests by whisper.** Someone in your group whispers you `pb might`, `pb wisdom` or `pb kings` (any capitals) and gets that blessing in place of one of their planned ones, for example a feral druid who wants Might instead of Wisdom. The plan changes for everyone running PallyBlessed, and they get a whisper back saying from whom. Post to raid ends with a line telling people how to ask. Remove it again in the planner's exceptions.
 - **Themes.** Pick the look of the planner and the Buff card: Ashbringer, Lightbringer, Scarlet Crusade or Forsaken Charger.
@@ -55,7 +55,7 @@ The **Settings** button in the planner, `/pb options` or a right-click on the mi
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| Use Greater Blessings | On | The card uses a Greater Blessing when two or more of a class need yours and you carry a Symbol of Kings |
+| Use Greater Blessings | On | The card uses a Greater Blessing when two or more of a class need yours and you carry a Symbol of Kings or have the Reagent Economy legacy talent |
 | Flash the Buff card | On | A short glow when the card pops up |
 | Lock the Buff card in place | Off | Stops the card from being dragged or resized |
 | Show the minimap button | On | Left-click opens the planner, right-click the settings |
@@ -68,7 +68,7 @@ The **Settings** button in the planner, `/pb options` or a right-click on the mi
 
 ## Paladin buffs on Forever
 
-- Three blessings: **Might** (melee attack power), **Wisdom** (mana) and **Kings** (stats), each with a Greater version that uses a Symbol of Kings and covers the whole class. They last an hour; the Permanence legacy talent makes Greater Blessings last 90 minutes or 2 hours. PallyBlessed reads the real time left, so either way the countdown is right.
+- Three blessings: **Might** (melee attack power), **Wisdom** (mana) and **Kings** (stats), each with a Greater version that covers the whole class and uses a Symbol of Kings (no Symbol with the Reagent Economy legacy talent). They last an hour; the Permanence legacy talent makes Greater Blessings last 90 minutes or 2 hours. PallyBlessed reads the real time left, so either way the countdown is right.
 - Each player can have one blessing from each paladin, so with three paladins everyone gets everything that helps them.
 - Devotion, Retribution and Concentration Aura reach your party. The Shadow, Frost and Fire Resistance Auras reach the whole raid.
 - Judgements are planned and posted only. PallyBlessed doesn't track them.

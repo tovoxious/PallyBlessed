@@ -1,0 +1,26 @@
+## Interface: 16001
+## Title: PallyBlessed
+## Notes: Plan, post and check paladin blessings, auras and judgements. One window, one button.
+## Author: tovox
+## Version: 1.0.0
+## IconTexture: Interface\Icons\Spell_Magic_GreaterBlessingofKings
+## OptionalDeps: OneForAll
+## SavedVariables: PallyBlessedDB
+## X-License: MIT
+## X-Website: https://github.com/tovoxious/PallyBlessed
+
+Data.lua
+Util.lua
+Roster.lua
+Plan.lua
+Scan.lua
+Comm.lua
+Chat.lua
+Requests.lua
+Card.lua
+Rebless.lua
+Planner.lua
+Settings.lua
+MinimapButton.lua
+OneForAll.lua
+Core.lua

@@ -1,0 +1,32 @@
+# Changelog
+
+## 1.0.0 (2026-12-17)
+
+- First version for WoW: Forever.
+- Planner: one grid of paladins and classes, plus an aura and a judgement per paladin, and exceptions for single players.
+- Auto Plan fills a plan from the paladins in your group and the blessings already on people. Judgements: Wisdom,
+  Light, Crusader in raids; Crusader, Wisdom, Light in dungeons; Justice only by hand. A paladin who picked the tank
+  role gets Kings, Devotion Aura and Judgement of Light, unless two or more paladins are tanking.
+- Clear Plan empties the plan for the whole group without leaving it.
+- A plan is kept through a reload or a quick relog. It's forgotten when you leave the group (also when the group broke
+  up while you were logged out), or after more than 30 minutes logged out.
+- Post to raid and Whisper paladins, every line tagged `[PallyBlessed]`, only when you click (replies to
+  blessing requests aside).
+- Buff card: pops up out of combat when your blessing is missing or running out, or your aura is off; one click casts.
+  Uses Greater Blessings when two or more of a class need one and you carry a Symbol of Kings. Hidden in combat.
+- Works with paladins who don't have the addon; silent plan sync with those who do.
+- Optional: in raids, only the raid leader and assistants change the plan (Auto Plan and edits).
+- Page and settings ("PB Settings") in OneForAll's plugins tab, and settings in Options > AddOns.
+- A settings window of its own (`/pb options`, the planner's Settings button, right-click on the minimap
+  button): Esc closes it and you're straight back in the game.
+- Resize the Buff card by dragging its bottom-right corner.
+- Minimap button (left-click planner, right-click settings), on by default; turn it off in the settings or with `/pb minimap`.
+- A short welcome line in chat at login.
+- `/pb check` shows what PallyBlessed sees on one player, for bug reports.
+- If the game ever blocks a call it blames on PallyBlessed, chat names the call once, so it can be reported.
+- Themes for the planner window and the Buff card, picked in the settings: Ashbringer (the default, the sword lying
+  across the top, crimson-and-gold corner guards), Lightbringer (Uther's hammer, slate blue corner guards), Scarlet
+  Crusade (Mograine's mace, crimson and white) or Forsaken Charger (a black and gold undead horse).
+- Rebless after a battle res: in combat, a button casts your blessing on people who are brought back, healers first.
+- Blessing requests: a group member whispers `pb might`, `pb wisdom` or `pb kings` to get that blessing, and gets
+  a whisper back. Post to raid says how to ask.

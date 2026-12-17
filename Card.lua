@@ -38,6 +38,29 @@ local function SymbolCount()
 	return (ok and Plain(count)) or 0
 end
 
+local function ReagentEconomy()
+	local id = ns.REAGENT_ECONOMY
+	if ns.SpellKnown(id) then
+		return true
+	end
+	local ok, known = pcall(C_SpellBook.IsSpellKnownOrInSpellBook, id)
+	return ok and Plain(known) == true
+end
+
+-- Whether I can pay for a Greater Blessing: a Symbol of Kings in my bags, or no Symbol needed because of the
+-- Reagent Economy legacy talent. The game's own "can this be cast" answer counts too (it includes reagents),
+-- in case the talent doesn't show up as a known spell. Also returns the three parts, for /pb check.
+function Card:GreaterPaid(spell)
+	local symbols = SymbolCount()
+	local talent = ReagentEconomy()
+	local usable = false
+	if spell then
+		local ok, result = pcall(C_Spell.IsSpellUsable, spell)
+		usable = ok and Plain(result) == true
+	end
+	return symbols > 0 or talent or usable, symbols, talent, usable
+end
+
 -- Highest rank I know that this level of target can take (spell level at most target level + 10).
 local function RankFor(list, level)
 	return ns.BestRank(list, level and (level + 10) or nil) or ns.BestRank(list)
@@ -47,8 +70,7 @@ end
 local function BlessAction(code, members, classRule, low)
 	local b = ns.BLESS[code]
 	local settings = ns.db.settings
-	local useGreater = classRule and settings.useGreater and #members >= 2
-		and ns.Known(b.greater) and SymbolCount() > 0
+	local useGreater = classRule and settings.useGreater and #members >= 2 and ns.Known(b.greater)
 	if useGreater then
 		local lowest
 		for _, entry in ipairs(members) do
@@ -56,7 +78,7 @@ local function BlessAction(code, members, classRule, low)
 			lowest = lowest and math.min(lowest, lvl) or lvl
 		end
 		local spell = RankFor(b.greater, lowest)
-		if spell then
+		if spell and Card:GreaterPaid(spell) then
 			for _, entry in ipairs(members) do
 				if InRange(spell, entry.m.unit) then
 					local class = entry.m.class

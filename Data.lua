@@ -8,6 +8,8 @@ ns.TITLE = "PallyBlessed"
 ns.CHAT_TAG = "[PallyBlessed]"
 ns.COMM_PREFIX = "PallyBlessed"
 ns.SYMBOL_OF_KINGS = 21177
+-- Legacy talent: "Your class abilities no longer require reagents purchaseable from vendors" (no Symbol needed).
+ns.REAGENT_ECONOMY = 1225503
 ns.MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"
 ns.db = nil -- the saved variables table; Core sets it when the addon loads
 

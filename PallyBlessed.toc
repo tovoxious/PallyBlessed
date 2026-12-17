@@ -2,7 +2,7 @@
 ## Title: PallyBlessed
 ## Notes: Plan, post and check paladin blessings, auras and judgements. One window, one button.
 ## Author: tovox
-## Version: 1.0.0
+## Version: 1.0.1
 ## IconTexture: Interface\Icons\Spell_Magic_GreaterBlessingofKings
 ## OptionalDeps: OneForAll
 ## SavedVariables: PallyBlessedDB

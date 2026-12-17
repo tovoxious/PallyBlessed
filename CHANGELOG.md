@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (2026-12-17)
+
+- The Buff card offers Greater Blessings without a Symbol of Kings when you have the Reagent Economy legacy
+  talent, which waives reagents bought from vendors. Before, it waited for a Symbol in your bags.
+- `/pb check` also says whether your Greater Blessings can be cast: Symbols in your bags, Reagent Economy, and
+  what the game says.
+
 ## 1.0.0 (2026-12-17)
 
 - First version for WoW: Forever.

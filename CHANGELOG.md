@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0 (2026-12-22)
+
+- Auto Plan gives auras party by party: every group with a paladin gets Devotion, then Retribution, then
+  Concentration from its own paladins. A paladin already running one of them keeps it where that fits, and a
+  resistance aura someone was running moves to a paladin who has nothing to do. Before, whatever a paladin was
+  running came first, so a lone paladin running a resistance aura left their group without Devotion.
+- In a raid, the planner sorts paladins by group and shows the group under each name.
+- New setting "Even for one player", beside Use Greater Blessings (off by default): the Buff card and Rebless use
+  a Greater Blessing even when only one player of a class needs it, for the longer duration with Permanence.
+- The Buff card offers your blessings first and your aura last, so aura changes in the plan no longer hold up buffing.
+- New theme "None": no art, the game's own window frame for the planner and the settings, and its
+  tooltip frame for the Buff card and Rebless.
+
 ## 1.0.1 (2026-12-17)
 
 - The Buff card offers Greater Blessings without a Symbol of Kings when you have the Reagent Economy legacy

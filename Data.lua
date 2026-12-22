@@ -59,6 +59,8 @@ ns.BLESS = {
 
 -- Auras. Devotion, Retribution and Concentration reach the party; the resistance auras reach the raid.
 ns.AURA_ORDER = { "D", "R", "C", "S", "F", "I" }
+-- The party auras, most wanted first: Auto Plan gives each party these from its own paladins.
+ns.PARTY_AURAS = { "D", "R", "C" }
 ns.AURAS = {
 	D = { name = "Devotion", full = "Devotion Aura",
 		ranks = { { 465, 1 }, { 10290, 10 }, { 643, 20 }, { 10291, 30 }, { 1032, 40 }, { 10292, 50 }, { 10293, 60 } } },
@@ -148,6 +150,7 @@ end
 -- Themes: the art across the top of the planner and the Buff card, the corner guards and the border.
 -- art: Media/<art>.png, drawn in the left <crop> of a 512 x 128 texture, <aspect> times as wide as tall.
 -- planner / card: { width, x, y } of the art from the frame's top left.
+-- plain: no art; the windows use the game's standard window frame and the buttons its tooltip frame.
 ns.THEMES = {
 	{ key = "ashbringer", name = "Ashbringer", art = "ashbringer", crop = 1, aspect = 4, corner = "corner",
 		border = { 0.42, 0.33, 0.15 }, cardBorder = { 0.24, 0.19, 0.13 },
@@ -161,6 +164,7 @@ ns.THEMES = {
 	{ key = "charger", name = "Forsaken Charger", art = "charger", crop = 0.875, aspect = 3.5,
 		corner = "corner-charger", border = { 0.54, 0.42, 0.16 }, cardBorder = { 0.36, 0.28, 0.12 },
 		planner = { 420, -122, 121 }, card = { 182, -59, 53 } },
+	{ key = "none", name = "None", plain = true },
 }
 ns.THEME_BY_KEY = {}
 for _, theme in ipairs(ns.THEMES) do

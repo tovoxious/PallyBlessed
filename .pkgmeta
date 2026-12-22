@@ -1,0 +1,6 @@
+# Read by CurseForge's packager when a tag is pushed.
+package-as: PallyBlessed
+enable-nolib-creation: no
+manual-changelog:
+    filename: CHANGELOG.md
+    markup-type: markdown

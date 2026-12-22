@@ -270,6 +270,8 @@ function handlers.BAG_UPDATE_DELAYED()
 	ns.Debounce("bags", 0.5, function()
 		ns.Card:Refresh()
 	end)
+	-- Symbols of Kings decide whether Rebless can use a Greater Blessing ("Even for one player").
+	UpdateRebless()
 end
 
 for event in pairs(handlers) do

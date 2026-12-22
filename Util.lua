@@ -85,7 +85,8 @@ function ns.ActiveRestrictions()
 	return on
 end
 
--- Art: the theme's weapon across the top of a frame, corner guards and border -----------
+-- The look of our windows and buttons: the theme's weapon across the top, corner guards and border; or, with
+-- the theme "None", the game's own standard frames ------------------------------------------
 
 -- The corner art is drawn for the top left; the other corners mirror it.
 local CORNER_COORDS = {
@@ -95,10 +96,16 @@ local CORNER_COORDS = {
 	BOTTOMRIGHT = { 1, 0, 1, 0, 1, -1 },
 }
 
--- Per kind of frame: corner size, how far the corners stick out, and which border colour.
+-- Per kind of frame ("planner" is both windows, "card" both buttons): corner size, how far the corners stick
+-- out, which border colour, and the background.
 local DECOR = {
-	planner = { corner = 44, offset = 10, border = "border" },
-	card = { corner = 26, offset = 7, border = "cardBorder" },
+	planner = { corner = 44, offset = 10, border = "border", back = { 0.08, 0.07, 0.05, 0.96 }, window = true },
+	card = { corner = 26, offset = 7, border = "cardBorder", back = { 0.10, 0.08, 0.05, 0.92 } },
+}
+local FLAT = { bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 }
+local TOOLTIP = {
+	bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+	tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 },
 }
 local decorated = {}
 local themeAfterCombat
@@ -108,9 +115,30 @@ function ns.Theme()
 	return ns.THEME_BY_KEY[key] or ns.THEMES[1]
 end
 
-local function ApplyThemeTo(frame)
-	local theme, decor = ns.Theme(), frame.pbDecor
-	local kind = DECOR[decor.kind]
+-- The game's standard window: stone background, metal border, the addon's name in the title bar. It sits at the
+-- window's own frame level, so everything in the window is drawn on top of its background.
+local function StandardPanel(frame)
+	local panel = CreateFrame("Frame", nil, frame, "DefaultPanelTemplate")
+	panel:SetAllPoints(frame)
+	panel:SetFrameLevel(frame:GetFrameLevel())
+	panel:SetTitle(ns.TITLE)
+	return panel
+end
+
+local function ApplyPlain(frame, decor, kind)
+	if kind.window then
+		frame:SetBackdrop(nil)
+		decor.panel = decor.panel or StandardPanel(frame)
+		return
+	end
+	frame:SetBackdrop(TOOLTIP)
+	frame:SetBackdropColor(0.09, 0.09, 0.19, 0.95)
+	frame:SetBackdropBorderColor(1, 1, 1, 1)
+end
+
+local function ApplyArt(frame, decor, kind, theme)
+	frame:SetBackdrop(FLAT)
+	frame:SetBackdropColor(unpack(kind.back))
 	local place = theme[decor.kind]
 	local art = decor.art
 	art:SetTexture(ns.MEDIA .. theme.art .. ".png")
@@ -130,12 +158,49 @@ local function ApplyThemeTo(frame)
 	frame:SetBackdropBorderColor(border[1], border[2], border[3], 1)
 end
 
--- Gives a frame ("planner" or "card") the theme's art; it follows later theme changes.
-function ns.Decorate(frame, kind)
-	frame.pbDecor = { kind = kind, art = frame:CreateTexture(nil, "OVERLAY", nil, 6), corners = {} }
-	for _, corner in ipairs({ "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
-		frame.pbDecor.corners[corner] = frame:CreateTexture(nil, "OVERLAY", nil, 7)
+local function ApplyThemeTo(frame)
+	local theme, decor = ns.Theme(), frame.pbDecor
+	local kind = DECOR[decor.kind]
+	local plain = theme.plain == true
+	if plain then
+		ApplyPlain(frame, decor, kind)
+	else
+		ApplyArt(frame, decor, kind, theme)
 	end
+	decor.art:SetShown(not plain)
+	for _, tex in pairs(decor.corners) do
+		tex:SetShown(not plain)
+	end
+	if decor.panel then
+		decor.panel:SetShown(plain)
+	end
+	if decor.close then
+		-- In the standard window, the size and place the game's own windows give it.
+		decor.close:SetSize(plain and 28 or 24, plain and 28 or 24)
+		decor.close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", plain and 0 or -4, plain and 3 or -2)
+	end
+	if frame.glow then
+		-- The glow behind a button's 40 px icon; the tooltip border is thicker, so there it's a little smaller.
+		local size = plain and 44 or 48
+		frame.glow:SetSize(size, size)
+		frame.glow:SetPoint("LEFT", frame, "LEFT", (frame:GetHeight() - size) / 2, 0)
+	end
+	if decor.onTheme then
+		decor.onTheme(plain)
+	end
+end
+
+-- Gives a frame ("planner" or "card") the theme's look; it follows later theme changes. Windows also get their
+-- close button. onTheme(plain), if given, runs after each change: plain is true for the theme without art.
+function ns.Decorate(frame, kind, onTheme)
+	local decor = { kind = kind, art = frame:CreateTexture(nil, "OVERLAY", nil, 6), corners = {}, onTheme = onTheme }
+	for _, corner in ipairs({ "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
+		decor.corners[corner] = frame:CreateTexture(nil, "OVERLAY", nil, 7)
+	end
+	if DECOR[kind].window then
+		decor.close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
+	end
+	frame.pbDecor = decor
 	table.insert(decorated, frame)
 	ApplyThemeTo(frame)
 end

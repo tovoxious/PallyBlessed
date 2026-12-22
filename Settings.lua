@@ -9,6 +9,7 @@ ns.Options = Options
 ns.DEFAULTS = {
 	remindMinutes = 5,   -- the card pops up when one of your blessings has less than this left
 	useGreater = true,   -- use Greater Blessings when two or more of a class need one
+	alwaysGreater = false, -- with useGreater: a Greater Blessing even when only one of a class needs it
 	flash = true,        -- the card flashes when it pops up
 	cardScale = 100,     -- card size in percent
 	lockCard = false,    -- stop the card from being dragged or resized
@@ -62,6 +63,10 @@ end
 local TOGGLES = {
 	{ key = "useGreater", label = "Use Greater Blessings",
 		desc = "When two or more of a class need your blessing and you have a Symbol of Kings or Reagent Economy." },
+	-- In the settings window and the Options page this sits beside "Use Greater Blessings", with its text as a tooltip.
+	{ key = "alwaysGreater", label = "Greater Blessings even for one player", short = "Even for one player",
+		beside = "useGreater",
+		desc = "With Use Greater Blessings on, a Greater one even when just one of a class needs it. Longer with Permanence." },
 	{ key = "flash", label = "Flash the Buff card", desc = "A short glow when the card pops up." },
 	{ key = "lockCard", label = "Lock the Buff card in place",
 		desc = "Stops the card from being dragged or resized by accident." },
@@ -110,7 +115,7 @@ local function Stepper(panel, anchor, key, label)
 end
 
 -- The settings controls, built into a frame: the Options > AddOns page and the addon's own window get one each.
--- Returns the function that shows the current values, and the last line, which ends the content.
+-- Returns the function that shows the current values, the last line, which ends the content, and the heading.
 local function BuildPanel(panel)
 	local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
 	title:SetPoint("TOPLEFT", 16, -16)
@@ -128,28 +133,45 @@ local function BuildPanel(panel)
 
 	local checks = {}
 	local anchor = intro
+	local Refresh -- below; a click refreshes the page, so a toggle beside another greys out at once
 	for i, opt in ipairs(TOGGLES) do
 		local cb = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
-		if i == 1 then
+		if opt.beside then
+			-- On the same row as the toggle it belongs to, its text as a tooltip, so the page doesn't grow.
+			cb:SetPoint("LEFT", checks[opt.beside], "LEFT", 300, 0)
+			if cb.SetMotionScriptsWhileDisabled then
+				cb:SetMotionScriptsWhileDisabled(true)
+			end
+			cb:SetScript("OnEnter", function(self)
+				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+				GameTooltip:AddLine(opt.label, 1, 1, 1)
+				GameTooltip:AddLine(opt.desc, 0.8, 0.8, 0.8, true)
+				GameTooltip:Show()
+			end)
+			cb:SetScript("OnLeave", GameTooltip_Hide)
+		elseif i == 1 then
 			cb:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", -2, -14)
 		else
 			cb:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", -30, -4)
 		end
 		cb.Text:SetFontObject("GameFontNormal")
-		cb.Text:SetText(opt.label)
+		cb.Text:SetText(opt.short or opt.label)
 		cb:SetScript("OnClick", function(self)
 			local checked = self:GetChecked() and true or false
 			Options:Set(opt.key, checked)
+			Refresh()
 			PlaySound(checked and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON or SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF)
 		end)
-		local desc = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-		desc:SetPoint("TOPLEFT", cb, "BOTTOMLEFT", 30, 6)
-		desc:SetPoint("RIGHT", panel, "RIGHT", -24, 0)
-		desc:SetJustifyH("LEFT")
-		desc:SetTextColor(0.75, 0.75, 0.75)
-		desc:SetText(opt.desc)
 		checks[opt.key] = cb
-		anchor = desc
+		if not opt.beside then
+			local desc = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+			desc:SetPoint("TOPLEFT", cb, "BOTTOMLEFT", 30, 6)
+			desc:SetPoint("RIGHT", panel, "RIGHT", -24, 0)
+			desc:SetJustifyH("LEFT")
+			desc:SetTextColor(0.75, 0.75, 0.75)
+			desc:SetText(opt.desc)
+			anchor = desc
+		end
 	end
 
 	local spacer = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
@@ -202,16 +224,24 @@ local function BuildPanel(panel)
 	foot:SetTextColor(0.75, 0.75, 0.75)
 	foot:SetText("Slash commands: |cffffd200/pb|r planner, |cffffd200/pb card|r move the card, |cffffd200/pb reset|r reset positions, |cffffd200/pb options|r these settings, |cffffd200/pb minimap|r show or hide the minimap button.")
 
-	local function Refresh()
+	function Refresh()
 		for key, cb in pairs(checks) do
 			cb:SetChecked(ns.db.settings[key])
+		end
+		-- A toggle that sits beside another one only counts while that one is on.
+		for _, opt in ipairs(TOGGLES) do
+			if opt.beside then
+				local on = ns.db.settings[opt.beside] and true or false
+				checks[opt.key]:SetEnabled(on)
+				checks[opt.key].Text:SetFontObject(on and "GameFontNormal" or "GameFontDisable")
+			end
 		end
 		showRemind()
 		showSize()
 		themes:GenerateMenu()
 	end
 	panel:SetScript("OnShow", Refresh)
-	return Refresh, foot
+	return Refresh, foot, title
 end
 
 -- The page in Esc > Options > AddOns, for people who look there.
@@ -261,8 +291,6 @@ function Options:CreateWindow()
 	w:SetMovable(true)
 	w:EnableMouse(true)
 	w:RegisterForDrag("LeftButton")
-	w:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
-	w:SetBackdropColor(0.08, 0.07, 0.05, 0.96)
 	w:SetScript("OnDragStart", w.StartMoving)
 	w:SetScript("OnDragStop", function(self)
 		self:StopMovingOrSizing()
@@ -271,19 +299,17 @@ function Options:CreateWindow()
 	end)
 	PlaceWindow(w)
 
-	-- Same look as the planner window: the theme's art across the top, corner guards, border colour.
-	ns.Decorate(w, "planner")
-
-	local close = CreateFrame("Button", nil, w, "UIPanelCloseButton")
-	close:SetSize(24, 24)
-	close:SetPoint("TOPRIGHT", w, "TOPRIGHT", -4, -2)
-
 	-- The title lands where the planner's does, clear of the theme's art.
 	local panel = CreateFrame("Frame", nil, w)
 	panel:SetPoint("TOPLEFT", w, "TOPLEFT", 16, -18)
 	panel:SetPoint("RIGHT", w, "RIGHT", -16, 0)
 	panel:SetHeight(560)
-	local refresh, last = BuildPanel(panel)
+	local refresh, last, title = BuildPanel(panel)
+
+	-- Same look as the planner window.
+	ns.Decorate(w, "planner", function(plain)
+		title:SetText(plain and "Settings" or ns.TITLE)
+	end)
 
 	-- The window fits its content once the texts have their size.
 	local function Fit()

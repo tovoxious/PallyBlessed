@@ -170,6 +170,34 @@ local function MyCode(m, me)
 	return nil
 end
 
+-- The spell for my blessing on m, and whether it's the Greater one. Greater when "Even for one player" is on
+-- (with Use Greater Blessings), it's my class blessing for them, no exception of mine sits in their class
+-- (the Greater would replace it), and I know it and can pay for it. Otherwise the single blessing.
+local function BlessSpell(m, code, me)
+	local s, b = ns.db.settings, ns.BLESS[code]
+	local plan = ns.Plan:Get()
+	local row = plan.pal[me]
+	if s.useGreater and s.alwaysGreater and row and row.b[m.class] == code and ns.Known(b.greater) then
+		local clash, lowest = false, nil
+		for _, e in ipairs(plan.ex) do
+			local x = e.pal == me and ns.Roster:Member(e.player)
+			if x and x.class == m.class and e.b ~= code then
+				clash = true
+			end
+		end
+		for _, x in ipairs(ns.Roster.members) do
+			if x.class == m.class then
+				lowest = math.min(lowest or 60, x.level or 60)
+			end
+		end
+		local spell = not clash and RankFor(b.greater, lowest)
+		if spell and ns.Card:GreaterPaid(spell) then
+			return spell, true
+		end
+	end
+	return RankFor(b.ranks, m.level), false
+end
+
 local function IsHealer(unit)
 	if not UnitGroupRolesAssigned then
 		return false
@@ -206,19 +234,22 @@ function Rebless:Update()
 			local slot = SlotOf(m)
 			if slot and slot <= MAX_SLOT then
 				want[slot] = m.unit
-				local spell, code, healer
+				local spell, code, healer, greater
 				if m.isPlayer then
 					selfSlot, meMember = slot, m
 				elseif m.class ~= "HUNTER" then
 					code = MyCode(m, me)
-					spell = code and RankFor(ns.BLESS[code].ranks, m.level)
+					if code then
+						spell, greater = BlessSpell(m, code, me)
+					end
 					healer = IsHealer(m.unit)
 				end
 				Set("unit" .. slot, m.unit)
 				Set("spell" .. slot, spell)
 				Set("healer" .. slot, healer or nil)
 				if spell then
-					labels[slot] = { name = m.name, class = m.class, code = code, spell = spell, healer = healer }
+					labels[slot] = { name = m.name, class = m.class, code = code, spell = spell, healer = healer,
+						greater = greater }
 				end
 			end
 		end
@@ -236,8 +267,9 @@ function Rebless:Update()
 		local code = MyCode(meMember, me)
 		local status = S.status[me]
 		if code and (dead or not (status and status[code])) then
-			blessSpell = RankFor(ns.BLESS[code].ranks, meMember.level)
-			labels[SELF_BLESS] = blessSpell and { code = code, spell = blessSpell, self = true }
+			local greater
+			blessSpell, greater = BlessSpell(meMember, code, me)
+			labels[SELF_BLESS] = blessSpell and { code = code, spell = blessSpell, self = true, greater = greater }
 		end
 	end
 	Set("unit" .. SELF_AURA, "player")
@@ -318,10 +350,11 @@ local function ShowSlot(f, slot)
 		f.line:SetText(ns.AURAS[l.aura].full)
 	elseif l.self then
 		f.title:SetText("You're back: bless yourself")
-		f.line:SetText(ns.BLESS[l.code].full)
+		f.line:SetText(l.greater and ns.BLESS[l.code].greaterFull or ns.BLESS[l.code].full)
 	else
 		f.title:SetText("Rebless " .. ns.ClassColored(l.name, l.class) .. (l.healer and " |cff9be7a0(healer)|r" or ""))
-		f.line:SetText(ns.BLESS[l.code].full .. "   |cff9a9a9aright-click: skip|r")
+		f.line:SetText((l.greater and ns.BLESS[l.code].greaterFull or ns.BLESS[l.code].full)
+			.. "   |cff9a9a9aright-click: skip|r")
 	end
 	pcall(PlaySound, SOUNDKIT and SOUNDKIT.READY_CHECK or 8960)
 	Flash(f)
@@ -344,15 +377,11 @@ function Rebless:Create()
 	f:SetAttribute("type", "spell")
 	-- Act on the mouse coming up, as the Buff card does.
 	f:SetAttribute("useOnKeyDown", false)
-	f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
-	f:SetBackdropColor(0.10, 0.08, 0.05, 0.92)
 
 	local glow = f:CreateTexture(nil, "BACKGROUND", nil, 1)
 	glow:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 1)
-	glow:SetSize(ICON + 8, ICON + 8)
-	glow:SetPoint("LEFT", f, "LEFT", 4, 0)
 	glow:SetAlpha(0.35)
-	f.glow = glow
+	f.glow = glow -- ns.Decorate gives it its size and place
 
 	local icon = f:CreateTexture(nil, "ARTWORK")
 	icon:SetSize(ICON, ICON)

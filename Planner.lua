@@ -7,12 +7,15 @@ local Planner = { instances = {} }
 ns.Planner = Planner
 
 -- The aura and judgement buttons leave room around their longest labels ("Shadow Resistance", "No judgement").
+-- The name column also holds the line under the name ("Group 2, PallyBlessed, tank").
 -- The whole grid stays under the 770 px OneForAll gives a plugin page.
-local NAME_W, CELL_W, AURA_W, JUDGE_W = 118, 34, 150, 120
+local NAME_W, CELL_W, AURA_W, JUDGE_W = 136, 34, 150, 120
 local ROW_H, HEAD_H = 34, 30
 local CONTENT_W = 12 + NAME_W + CELL_W * 9 + AURA_W + JUDGE_W + 12
 -- In our own window the planner starts lower and further in, clear of the sword's crossguard.
 local WINDOW_PAD_X, WINDOW_PAD_Y = 20, 22
+-- With the theme "None" there's no sword to clear: a little further left, so both sides have the same margin.
+local PLAIN_PAD_X = 14
 local GOLD = { 0.95, 0.79, 0.30 }
 local GREY = { 0.55, 0.52, 0.45 }
 
@@ -202,6 +205,9 @@ local function CreateRow(inst, index)
 	row.name:SetJustifyH("LEFT")
 	row.tag = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	row.tag:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -1)
+	row.tag:SetWidth(NAME_W - 4)
+	row.tag:SetJustifyH("LEFT")
+	row.tag:SetWordWrap(false)
 
 	row.squares = {}
 	for i, class in ipairs(ns.CLASSES) do
@@ -376,7 +382,25 @@ function Planner:Refresh(inst)
 		head.count:SetText(R.classCount[class] or 0)
 	end
 
+	-- In a raid, rows go by group (party auras only reach their own group), then in roster order.
+	local shown = {}
 	for index, p in ipairs(R.paladins) do
+		shown[index] = p
+	end
+	local raid = IsInRaid()
+	if raid then
+		local rank = {}
+		for index, p in ipairs(R.paladins) do
+			rank[p] = index
+		end
+		table.sort(shown, function(a, b)
+			if (a.subgroup or 1) ~= (b.subgroup or 1) then
+				return (a.subgroup or 1) < (b.subgroup or 1)
+			end
+			return rank[a] < rank[b]
+		end)
+	end
+	for index, p in ipairs(shown) do
 		local row = inst.rows[index] or CreateRow(inst, index)
 		inst.rows[index] = row
 		row.pal = p.guid
@@ -387,7 +411,8 @@ function Planner:Refresh(inst)
 		else
 			row.name:SetTextColor(GREY[1], GREY[2], GREY[3])
 		end
-		row.tag:SetText((p.isPlayer and "you" or (hasAddon and "PallyBlessed" or "no addon")) .. (p.tank and ", tank" or ""))
+		row.tag:SetText((raid and ("Group " .. (p.subgroup or 1) .. ", ") or "")
+			.. (p.isPlayer and "you" or (hasAddon and "PallyBlessed" or "no addon")) .. (p.tank and ", tank" or ""))
 		local data = plan.pal[p.guid] or { b = {} }
 		for i, class in ipairs(ns.CLASSES) do
 			local sq = row.squares[i]
@@ -444,6 +469,7 @@ end
 
 -- Builds the planner into parent (OneForAll's page frame or our own window).
 -- x, y: where the planner starts inside parent (the window leaves room under the sword's crossguard).
+-- Returns the planner's parts (inst.frame is the frame itself).
 function Planner:Create(parent, onResize, x, y)
 	local inst = { rows = {}, heads = {}, onResize = onResize }
 	local f = CreateFrame("Frame", nil, parent)
@@ -454,6 +480,7 @@ function Planner:Create(parent, onResize, x, y)
 	local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 	title:SetPoint("TOPLEFT", 12, -12)
 	title:SetText(ns.TITLE)
+	inst.title = title
 
 	inst.sub = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	inst.sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
@@ -571,7 +598,7 @@ function Planner:Create(parent, onResize, x, y)
 	end)
 	table.insert(self.instances, inst)
 	self:Refresh(inst)
-	return f
+	return inst
 end
 
 -- The addon's own window ---------------------------------------------------------
@@ -587,9 +614,6 @@ function Planner:CreateWindow()
 	w:SetMovable(true)
 	w:EnableMouse(true)
 	w:RegisterForDrag("LeftButton")
-	w:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
-	w:SetBackdropColor(0.08, 0.07, 0.05, 0.96)
-	w:SetBackdropBorderColor(0.42, 0.33, 0.15, 1)
 	w:SetScript("OnDragStart", w.StartMoving)
 	w:SetScript("OnDragStop", function(self)
 		self:StopMovingOrSizing()
@@ -603,19 +627,18 @@ function Planner:CreateWindow()
 		w:SetPoint("CENTER", UIParent, "CENTER", 0, 60)
 	end
 
-	-- The theme's weapon rests across the top, grip out to the left; corner guards on the other corners.
-	ns.Decorate(w, "planner")
-
-	-- In the top padding, above the chat buttons.
-	local close = CreateFrame("Button", nil, w, "UIPanelCloseButton")
-	close:SetSize(24, 24)
-	close:SetPoint("TOPRIGHT", w, "TOPRIGHT", -4, -2)
-
 	w:Hide()
 	table.insert(UISpecialFrames, "PallyBlessedWindow")
-	self:Create(w, function(height)
+	local inst = self:Create(w, function(height)
 		w:SetHeight(height + WINDOW_PAD_Y + 8)
 	end, WINDOW_PAD_X, -WINDOW_PAD_Y)
+
+	-- The theme's weapon rests across the top, grip out to the left; corner guards on the other corners. The
+	-- standard window has the addon's name in its title bar, so there the heading says what this window is.
+	ns.Decorate(w, "planner", function(plain)
+		inst.title:SetText(plain and "Blessing plan" or ns.TITLE)
+		inst.frame:SetPoint("TOPLEFT", w, "TOPLEFT", plain and PLAIN_PAD_X or WINDOW_PAD_X, -WINDOW_PAD_Y)
+	end)
 	self.window = w
 	return w
 end

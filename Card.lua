@@ -70,7 +70,9 @@ end
 local function BlessAction(code, members, classRule, low)
 	local b = ns.BLESS[code]
 	local settings = ns.db.settings
-	local useGreater = classRule and settings.useGreater and #members >= 2 and ns.Known(b.greater)
+	-- Two or more of the class, or just one with "Even for one player" (longer with Permanence).
+	local useGreater = classRule and settings.useGreater and #members >= (settings.alwaysGreater and 1 or 2)
+		and ns.Known(b.greater)
 	if useGreater then
 		local lowest
 		for _, entry in ipairs(members) do
@@ -106,7 +108,8 @@ local function BlessAction(code, members, classRule, low)
 	return nil
 end
 
--- What the card should offer right now, or nil. Order: my aura, missing blessings, low blessings.
+-- What the card should offer right now, or nil. Order: missing blessings, blessings running out, my aura. The
+-- aura comes last so aura changes in the plan never hold up the blessings.
 function Card:Pick()
 	local R, S, P = ns.Roster, ns.Scan, ns.Plan
 	local me = R.playerGUID
@@ -115,14 +118,6 @@ function Card:Pick()
 	end
 	local plan = P:Get()
 	local row = plan.pal[me]
-
-	if row and row.aura and ns.AURAS[row.aura] then
-		local a = ns.AURAS[row.aura]
-		local spell = ns.BestRank(a.ranks)
-		if spell and S:MyAuraActive(row.aura) == false then
-			return { spell = spell, icon = ns.SpellIcon(spell), title = a.full, line = "Your aura is off" }
-		end
-	end
 
 	local threshold = (ns.db.settings.remindMinutes or 5) * 60
 	local now = GetTime()
@@ -179,6 +174,15 @@ function Card:Pick()
 			return action
 		end
 	end
+
+	if row and row.aura and ns.AURAS[row.aura] then
+		local a = ns.AURAS[row.aura]
+		local spell = ns.BestRank(a.ranks)
+		if spell and S:MyAuraActive(row.aura) == false then
+			return { spell = spell, icon = ns.SpellIcon(spell), title = a.full, line = "Your aura is off" }
+		end
+	end
+
 	return nil
 end
 
@@ -313,9 +317,6 @@ function Card:Create()
 	-- Forever casts action buttons on key down by default; this button only hears the mouse coming
 	-- up, so it must act on the up press or a click does nothing.
 	f:SetAttribute("useOnKeyDown", false)
-	f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
-	f:SetBackdropColor(0.10, 0.08, 0.05, 0.92)
-	f:SetBackdropBorderColor(0.24, 0.19, 0.13, 1)
 
 	-- Hide the instant combat starts, inside the secure environment.
 	f:SetAttribute("_onstate-pbcombat", [[
@@ -327,10 +328,8 @@ function Card:Create()
 
 	local glow = f:CreateTexture(nil, "BACKGROUND", nil, 1)
 	glow:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 1)
-	glow:SetSize(ICON + 8, ICON + 8)
-	glow:SetPoint("LEFT", f, "LEFT", 4, 0)
 	glow:SetAlpha(0.35)
-	f.glow = glow
+	f.glow = glow -- ns.Decorate gives it its size and place
 
 	local icon = f:CreateTexture(nil, "ARTWORK")
 	icon:SetSize(ICON, ICON)

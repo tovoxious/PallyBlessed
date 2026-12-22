@@ -421,34 +421,91 @@ function Plan:AutoPlan(shared)
 		end
 	end
 
-	-- 2. Auras: the tank's Devotion, then keep what paladins are running, then Devotion, Retribution,
-	-- Concentration. The party auras may repeat across raid groups, since they only reach their own party.
-	local taken = {}
-	local function Take(p, code)
-		local key = ns.AURAS[code].raid and "raid" or ("group" .. (p.subgroup or 1))
-		taken[code] = taken[code] or {}
-		if taken[code][key] then
-			return false
+	-- 2. Auras, party by party. Devotion, Retribution and Concentration only reach their own party, so every
+	-- party with paladins gets Devotion first, then Retribution, then Concentration, each from one of its own
+	-- paladins: the tank for Devotion, else one already running that aura, else one who isn't running another
+	-- of the three that this party still needs, else anyone; among those, whoever can cast the fewest of the
+	-- three, then the highest level. Paladins left over after that get a
+	-- resistance aura (those reach the whole raid, one paladin each) only if one was already running: their
+	-- own first, then one that a paladin gave up for a party aura. Otherwise resistance auras are by hand.
+	local function Running(p)
+		return observed.aura and observed.aura[p.guid]
+	end
+	local function Free(p, code)
+		return not plan.pal[p.guid].aura and caps[p.guid].auras[code]
+	end
+	-- Of the free paladins in list who can cast code and pass ok, the one who can cast the fewest of the party
+	-- auras still open (a low-level paladin may know only Devotion), then the first in roster order.
+	local function Fewest(list, code, done, ok)
+		local best, bestCount
+		for _, p in ipairs(list) do
+			if Free(p, code) and ok(p) then
+				local count = 0
+				for _, c in ipairs(ns.PARTY_AURAS) do
+					if not done[c] and caps[p.guid].auras[c] then
+						count = count + 1
+					end
+				end
+				if not best or count < bestCount then
+					best, bestCount = p, count
+				end
+			end
 		end
-		taken[code][key] = true
-		plan.pal[p.guid].aura = code
+		return best
+	end
+	local function Anyone()
 		return true
 	end
-	if tank and caps[tank.guid].auras.D then
-		Take(tank, "D")
-	end
+	local parties, partyOrder = {}, {}
 	for _, p in ipairs(pals) do
-		local running = observed.aura and observed.aura[p.guid]
-		if not plan.pal[p.guid].aura and running and caps[p.guid].auras[running] then
-			Take(p, running)
+		local g = p.subgroup or 1
+		if not parties[g] then
+			parties[g] = {}
+			table.insert(partyOrder, g)
+		end
+		table.insert(parties[g], p)
+	end
+	for _, g in ipairs(partyOrder) do
+		local list, done = parties[g], {}
+		for _, code in ipairs(ns.PARTY_AURAS) do
+			local pick
+			if code == "D" and tank and (tank.subgroup or 1) == g and Free(tank, code) then
+				pick = tank
+			end
+			for _, p in ipairs(list) do
+				if not pick and Free(p, code) and Running(p) == code then
+					pick = p
+				end
+			end
+			pick = pick or Fewest(list, code, done, function(p)
+				-- Not someone running another party aura this party still needs: they keep theirs.
+				local running = Running(p)
+				return not (running and ns.AURAS[running] and not ns.AURAS[running].raid and not done[running])
+			end)
+			pick = pick or Fewest(list, code, done, Anyone)
+			if pick then
+				plan.pal[pick.guid].aura = code
+				done[code] = true
+			end
 		end
 	end
+	local raidTaken, givenUp = {}, {}
 	for _, p in ipairs(pals) do
-		if not plan.pal[p.guid].aura then
-			for _, code in ipairs({ "D", "R", "C" }) do
-				if caps[p.guid].auras[code] and Take(p, code) then
-					break
-				end
+		local running = Running(p)
+		if running and ns.AURAS[running] and ns.AURAS[running].raid then
+			if Free(p, running) and not raidTaken[running] then
+				plan.pal[p.guid].aura = running
+				raidTaken[running] = true
+			elseif plan.pal[p.guid].aura then
+				table.insert(givenUp, running)
+			end
+		end
+	end
+	for _, code in ipairs(givenUp) do
+		for _, p in ipairs(pals) do
+			if not raidTaken[code] and Free(p, code) then
+				plan.pal[p.guid].aura = code
+				raidTaken[code] = true
 			end
 		end
 	end

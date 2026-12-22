@@ -4,15 +4,15 @@ A World of Warcraft: **Forever** addon (client 1.60.x, Interface 16001) for pala
 
 ## What it does
 
-- **Planner.** Nothing is planned until you ask. A plan survives a reload or a quick relog. It's forgotten when you leave the group, or after more than 30 minutes logged out. One grid: a row for each paladin in your group, a column for each class, then each paladin's aura and judgement. Click a square to switch it between Kings, Might, Wisdom and nothing. A gold border means that paladin can use the Greater Blessing for the whole class.
-- **Auto Plan.** Fills in a sensible plan from the paladins in your group and what they can cast. If another paladin is already blessing a class, Auto Plan keeps that and plans around it. A paladin who picked the tank role gets Kings, Devotion Aura and Judgement of Light (unless two or more paladins are tanking). It never posts anything by itself.
+- **Planner.** Nothing is planned until you ask. A plan survives a reload or a quick relog. It's forgotten when you leave the group, or after more than 30 minutes logged out. One grid: a row for each paladin in your group (in a raid, sorted by group, with the group under the name), a column for each class, then each paladin's aura and judgement. Click a square to switch it between Kings, Might, Wisdom and nothing. A gold border means that paladin can use the Greater Blessing for the whole class.
+- **Auto Plan.** Fills in a sensible plan from the paladins in your group and what they can cast. If another paladin is already blessing a class, Auto Plan keeps that and plans around it. Auras go party by party: every group with a paladin gets Devotion, then Retribution, then Concentration from its own paladins, since those only reach their own party. A paladin who picked the tank role gets Kings, Devotion Aura and Judgement of Light (unless two or more paladins are tanking). It never posts anything by itself.
 - **Clear Plan.** Empties the plan, exceptions included, for you and every PallyBlessed user in the group, without leaving the group.
 - **Post to raid** and **Whisper paladins.** Two buttons that put the plan in group chat, or send each other paladin their own part. Every line starts with `[PallyBlessed]`. Nothing is ever sent unless you click (the one exception: the whisper back to a blessing request).
-- **Buff card.** A small card that pops up out of combat when one of your own jobs needs doing: someone is missing your blessing, one is running out, or your aura is off. Click it once and it casts the right spell on the right person, using a Greater Blessing when two or more of a class need it and you carry a Symbol of Kings or have the Reagent Economy legacy talent. It hides in combat.
+- **Buff card.** A small card that pops up out of combat when one of your own jobs needs doing: someone is missing your blessing, one is running out, or your aura is off. Blessings come first and the aura last, so aura changes in the plan never hold up buffing. Click it once and it casts the right spell on the right person, using a Greater Blessing when two or more of a class need it and you carry a Symbol of Kings or have the Reagent Economy legacy talent. It hides in combat.
 - **Rebless after a battle res.** In combat, when someone is brought back (Rebirth, a soulstone, Reincarnation), a button shows where the Buff card sits: one click casts your blessing on them, right-click skips. Healers come first when several wait. If you're the one brought back, it offers your aura and your own blessing first.
 - **Blessing requests by whisper.** Someone in your group whispers you `pb might`, `pb wisdom` or `pb kings` (any capitals) and gets that blessing in place of one of their planned ones, for example a feral druid who wants Might instead of Wisdom. The plan changes for everyone running PallyBlessed, and they get a whisper back saying from whom. Post to raid ends with a line telling people how to ask. Remove it again in the planner's exceptions.
-- **Themes.** Pick the look of the planner and the Buff card: Ashbringer, Lightbringer, Scarlet Crusade or Forsaken Charger.
-- **Works alone.** The other paladins don't need the addon. PallyBlessed reads the blessings that are really on people, so paladins using another addon or none at all are covered. A blessing from any paladin counts, because the same blessing from two paladins doesn't stack.
+- **Themes.** Pick the look of the planner and the Buff card: Ashbringer, Lightbringer, Scarlet Crusade, Forsaken Charger, or None for the game's standard window.
+- **Works alone.** The other paladins don't need the addon. PallyBlessed reads the blessings that are really on people, so paladins using another addon or none at all are covered. A blessing from any paladin counts, because the same blessing from two paladins doesn't stack. Plans don't travel between different addons, so pick one plan for the raid and post it: a paladin who casts from two different plans replaces their own blessings.
 - **Stays in sync.** Paladins who do run PallyBlessed share the plan silently. Whoever changed it last wins.
 - **Leader and assistants only (optional).** In a raid, a raid leader or assistant can turn on "In raids, only the leader and assistants change the plan". Their plans then tell every PallyBlessed in the raid to ignore changes from anyone else, and everyone else's Auto Plan and grid are greyed out. Everyone can still post and whisper the plan.
 - **OneForAll page.** With OneForAll installed, the planner and the settings also appear in its plugins tab (the jigsaw tab).
@@ -56,6 +56,7 @@ The **Settings** button in the planner, `/pb options` or a right-click on the mi
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Use Greater Blessings | On | The card uses a Greater Blessing when two or more of a class need yours and you carry a Symbol of Kings or have the Reagent Economy legacy talent |
+| Even for one player | Off | Beside Use Greater Blessings: a Greater Blessing even when only one of a class needs it, which lasts longer with the Permanence legacy talent. Rebless uses it too |
 | Flash the Buff card | On | A short glow when the card pops up |
 | Lock the Buff card in place | Off | Stops the card from being dragged or resized |
 | Show the minimap button | On | Left-click opens the planner, right-click the settings |
@@ -63,7 +64,7 @@ The **Settings** button in the planner, `/pb options` or a right-click on the mi
 | Remind me when less than | 5 min | When the card offers to renew a blessing that's running out |
 | Buff card size | 100 % | 75 to 150 %, also set by dragging the card's corner |
 | Rebless after a battle res | On | In combat, a button casts your blessing on people who are brought back |
-| Theme | Ashbringer | The art and colours of the planner and the Buff card |
+| Theme | Ashbringer | The art and colours of the planner and the Buff card, or None for the game's standard window |
 | Take blessing requests by whisper | On | Group members whisper `pb might`, `pb wisdom` or `pb kings` to swap a blessing; they get a reply |
 
 ## Paladin buffs on Forever

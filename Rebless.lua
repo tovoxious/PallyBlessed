@@ -40,19 +40,26 @@ local INIT = [[
 	btn = self:GetFrameRef("btn")
 ]]
 
--- (slot, state): state is "dead", "alive" or "none" (no such unit)
+-- (slot, state): state is "dead", "alive" or "none" (no such unit). While I'm dead myself, nothing is offered.
 local ON_UNIT = [[
 	local i, state = ...
 	local key = "st" .. i
 	local last = self:GetAttribute(key)
 	self:SetAttribute(key, state)
+	local mine = self:GetAttribute("selfSlot")
+	if i == mine and state == "dead" then
+		qs, qh, qo, cur = ",", ",", ",", nil
+		btn:Hide()
+		return
+	end
 	if last ~= "dead" or state ~= "alive" then
 		return
 	end
-	if i == self:GetAttribute("selfSlot") then
+	if i == mine then
 		self:RunAttribute("enqueue", 0, "self")
 		self:RunAttribute("enqueue", 50, "self")
-	elseif PlayerInCombat() and self:GetAttribute("spell" .. i) then
+	elseif PlayerInCombat() and self:GetAttribute("spell" .. i)
+		and not (mine and self:GetAttribute("st" .. mine) == "dead") then
 		self:RunAttribute("enqueue", i)
 	end
 ]]

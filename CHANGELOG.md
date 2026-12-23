@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 (2026-12-23)
+
+- The Buff card stays hidden while you're dead or running back as a ghost. Before, it offered your aura, which
+  drops when you die. Rebless hides then too.
+
 ## 1.1.0 (2026-12-22)
 
 - Auto Plan gives auras party by party: every group with a paladin gets Devotion, then Retribution, then

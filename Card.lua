@@ -116,6 +116,10 @@ function Card:Pick()
 	if not R:IsPaladin(me) then
 		return nil
 	end
+	-- Dead or a ghost: I can't cast anything, and my aura is off because I died.
+	if Plain(UnitIsDeadOrGhost("player")) then
+		return nil
+	end
 	local plan = P:Get()
 	local row = plan.pal[me]
 

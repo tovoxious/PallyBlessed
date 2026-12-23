@@ -8,7 +8,7 @@ A World of Warcraft: **Forever** addon (client 1.60.x, Interface 16001) for pala
 - **Auto Plan.** Fills in a sensible plan from the paladins in your group and what they can cast. If another paladin is already blessing a class, Auto Plan keeps that and plans around it. Auras go party by party: every group with a paladin gets Devotion, then Retribution, then Concentration from its own paladins, since those only reach their own party. A paladin who picked the tank role gets Kings, Devotion Aura and Judgement of Light (unless two or more paladins are tanking). It never posts anything by itself.
 - **Clear Plan.** Empties the plan, exceptions included, for you and every PallyBlessed user in the group, without leaving the group.
 - **Post to raid** and **Whisper paladins.** Two buttons that put the plan in group chat, or send each other paladin their own part. Every line starts with `[PallyBlessed]`. Nothing is ever sent unless you click (the one exception: the whisper back to a blessing request).
-- **Buff card.** A small card that pops up out of combat when one of your own jobs needs doing: someone is missing your blessing, one is running out, or your aura is off. Blessings come first and the aura last, so aura changes in the plan never hold up buffing. Click it once and it casts the right spell on the right person, using a Greater Blessing when two or more of a class need it and you carry a Symbol of Kings or have the Reagent Economy legacy talent. It hides in combat.
+- **Buff card.** A small card that pops up out of combat when one of your own jobs needs doing: someone is missing your blessing, one is running out, or your aura is off. Blessings come first and the aura last, so aura changes in the plan never hold up buffing. Click it once and it casts the right spell on the right person, using a Greater Blessing when two or more of a class need it and you carry a Symbol of Kings or have the Reagent Economy legacy talent. It hides in combat and while you're dead.
 - **Rebless after a battle res.** In combat, when someone is brought back (Rebirth, a soulstone, Reincarnation), a button shows where the Buff card sits: one click casts your blessing on them, right-click skips. Healers come first when several wait. If you're the one brought back, it offers your aura and your own blessing first.
 - **Blessing requests by whisper.** Someone in your group whispers you `pb might`, `pb wisdom` or `pb kings` (any capitals) and gets that blessing in place of one of their planned ones, for example a feral druid who wants Might instead of Wisdom. The plan changes for everyone running PallyBlessed, and they get a whisper back saying from whom. Post to raid ends with a line telling people how to ask. Remove it again in the planner's exceptions.
 - **Themes.** Pick the look of the planner and the Buff card: Ashbringer, Lightbringer, Scarlet Crusade, Forsaken Charger, or None for the game's standard window.
@@ -27,6 +27,8 @@ Example posts:
 ```
 
 ## Install
+
+Get it from [CurseForge](https://www.curseforge.com/wow/addons/pallyblessed), with the CurseForge app or as a download. Or by hand:
 
 1. Download the zip from the [latest release](https://github.com/tovoxious/PallyBlessed/releases/latest).
 2. Extract it into `World of Warcraft\_forever_\Interface\AddOns\`. You should end up with `AddOns\PallyBlessed\PallyBlessed.toc`.

@@ -196,6 +196,18 @@ function handlers.PLAYER_REGEN_ENABLED()
 	ns.Planner:RefreshAll()
 end
 
+-- I died, released, or came back: the card goes away at once, or shows what I need again. Releasing also fires
+-- PLAYER_ALIVE, while I'm still a ghost; the card checks for that itself.
+function handlers.PLAYER_DEAD()
+	ns.Card:Refresh()
+end
+
+function handlers.PLAYER_ALIVE()
+	ns.Scan:Full()
+	ns.Card:Refresh()
+end
+handlers.PLAYER_UNGHOST = handlers.PLAYER_ALIVE
+
 function handlers.ADDON_RESTRICTION_STATE_CHANGED()
 	ns.Debounce("restriction", 1, function()
 		ns.Comm:Flush()
